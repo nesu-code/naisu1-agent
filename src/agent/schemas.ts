@@ -24,8 +24,8 @@ export type Intent = z.infer<typeof IntentSchema>;
 
 export const ChatRequestSchema = z.object({
   message: z.string().min(1),
-  conversationId: z.string().optional(),
-  userId: z.string().optional()
+  sessionId: z.string().optional(),
+  userId: z.string().default("anonymous")
 });
 
 export type ChatRequest = z.infer<typeof ChatRequestSchema>;

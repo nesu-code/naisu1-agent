@@ -4,6 +4,8 @@ Production-minded scaffold for **Naisu1 Sentinel**:
 - deterministic intent parsing (LLM -> strict schema)
 - policy-gated execution flow
 - simple plan/simulate/execute pipeline
+- basic session/context memory for chat
+- tool-enabled agent loop (memory + session tools)
 - Proof-of-Intent (PoI) receipt output
 
 > This is an MVP scaffold, not mainnet-safe infra yet.
@@ -29,6 +31,27 @@ Server default: `http://localhost:8787`
 
 ### `GET /health`
 Healthcheck.
+
+### `POST /v1/agent/chat`
+Runs a tool-enabled chat loop with per-user memory and per-session context.
+
+Request:
+```json
+{
+  "message": "remember my preferred risk is low",
+  "sessionId": "optional-session-id",
+  "userId": "jar"
+}
+```
+
+Response:
+```json
+{
+  "ok": true,
+  "sessionId": "...",
+  "message": "Got it — I’ll default to low risk."
+}
+```
 
 ### `POST /v1/agent/execute`
 Runs parse -> policy -> plan -> simulate -> execute -> receipt.
@@ -65,6 +88,10 @@ src/
     planner.ts         # deterministic template planner
     executor.ts        # simulation + execution stubs
     receipt.ts         # Proof-of-Intent builder
+    chat.ts            # tool-enabled agent chat loop
+    tools.ts           # LangChain tools (memory + context)
+    memory-store.ts    # basic user memory store (in-memory)
+    session-store.ts   # basic session/context store (in-memory)
   domain/
     policy.ts          # guardrails / policy checks
   config/
